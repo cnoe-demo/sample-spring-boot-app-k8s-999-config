@@ -6,7 +6,7 @@ metadata:
     app: sample-spring-boot-app-k8s-999
     backstage.io/kubernetes-id: sample-spring-boot-app-k8s-999
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: sample-spring-boot-app-k8s-999
