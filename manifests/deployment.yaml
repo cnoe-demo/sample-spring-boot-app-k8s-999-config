@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-spring-boot-app-k8s-999
+  labels:
+    app: sample-spring-boot-app-k8s-999
+    backstage.io/kubernetes-id: sample-spring-boot-app-k8s-999
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-spring-boot-app-k8s-999
+  strategy:
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 33%
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+      labels:
+        app: sample-spring-boot-app-k8s-999
+        backstage.io/kubernetes-id: sample-spring-boot-app-k8s-999
+    spec:
+      containers:
+        - name: sample-spring-boot-app-k8s-999
+          image: ghcr.io/cnoe-demo/sample-spring-boot-app-k8s-999:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          livenessProbe:
+            httpGet:
+              port: 8080
+              path: /actuator/health/liveness
+              scheme: HTTP
+            timeoutSeconds: 1
+            periodSeconds: 10
+            successThreshold: 1
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              port: 8080
+              path: /actuator/health/readiness
+              scheme: HTTP
+            timeoutSeconds: 1
+            periodSeconds: 10
+            successThreshold: 1
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 1024Mi
+      imagePullSecrets:
+      - name: dockerconfigjson-github-com
